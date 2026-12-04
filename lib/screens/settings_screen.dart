@@ -591,9 +591,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     iconColor: WM.gold,
                     collapsedIconColor: Colors.white54,
                     expandedAlignment: Alignment.centerLeft,
-                    onExpansionChanged: (open) {
-                      if (open) AudioService.playPageFlip();
-                    },
                     title: Text(
                       question,
                       style: GoogleFonts.oswald(

@@ -828,7 +828,11 @@ class _MapScreenState extends State<MapScreen>
       }
     }
 
-    final unlocked = _controller.getProgressForNode(world, chapter, level).stars > 0;
+    // El portal se abre al ganar el nivel ANTERIOR al suyo: así se puede
+    // jugar antes de llegar a ese nivel (el del 10 es el último del capítulo
+    // y, en el capítulo 3, el jefe del mundo; tras ganarlo nadie volvía).
+    final unlockLevel = level - 1;
+    final unlocked = _controller.getProgressForNode(world, chapter, unlockLevel).stars > 0;
     final played = _portalsPlayed.contains(MinigameService.portalKey(world, chapter, level));
     final active = unlocked && !played;
 
@@ -864,7 +868,7 @@ class _MapScreenState extends State<MapScreen>
           if (!unlocked) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(context.l10n.portalLocked(level))));
+              ..showSnackBar(SnackBar(content: Text(context.l10n.portalLocked((chapter - 1) * kLevelsPerChapter + unlockLevel))));
             return;
           }
           _openPortal(world, chapter, level);

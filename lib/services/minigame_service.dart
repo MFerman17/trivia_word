@@ -20,7 +20,8 @@ class MinigameReward {
 ///
 /// - Hay un portal junto a los niveles 5 y 10 de cada capítulo (justo donde
 ///   termina cada tramo de sendero).
-/// - Se abre al ganar ese nivel.
+/// - Se abre al ganar el nivel anterior (4 y 9), para poder jugarlo antes
+///   de llegar al nivel del portal.
 /// - Cada portal se puede jugar UNA vez al día: así el premio es un extra
 ///   que invita a volver, no una forma infinita de sacar monedas.
 /// - Qué día se jugó se guarda solo en el teléfono.

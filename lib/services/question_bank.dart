@@ -9,23 +9,36 @@ import 'asset_catalog.dart';
 class QuestionBank {
   /// Dificultad de un nivel (1 = 7-8 años ... 5 = adulto culto).
   ///
-  /// Cada mundo empieza en su número y sube DOS escalones (antes uno), para
-  /// que incluso el Bosque sea un reto al final:
-  ///   - Capítulo 1: niveles 1-4 en la base, 5-10 un escalón más.
-  ///   - Capítulo 2: todo un escalón más.
-  ///   - Capítulo 3: niveles 1-5 un escalón más, 6-10 (con la final) dos.
-  ///   Mundo 1:  1111 222222 · 2222222222 · 22222 33333
-  ///   Mundo 2:  2222 333333 · 3333333333 · 33333 44444
-  ///   Mundo 3:  3333 444444 · 4444444444 · 44444 55555
-  ///   Mundo 4:  4444 555555 · 5555555555 · 55555 55555
+  /// Cada mundo se divide en 6 tramos de 5 niveles (2 por capítulo, los
+  /// mismos que separan los portales). La dificultad sube poco a poco DENTRO
+  /// de cada mundo y cada mundo nuevo empieza algo más fácil de lo que
+  /// terminó el anterior, para dar un respiro al llegar.
+  ///
+  /// Antes el mundo 3 ya iba de 3 a 5 y del mundo 4 en adelante todo era 5
+  /// (nivel adulto): los más pequeños abandonaban ahí. Ahora la dificultad 5
+  /// solo aparece en la segunda mitad del mundo 5 y en el mundo 6.
+  ///
+  ///             cap. 1    cap. 2    cap. 3
+  ///   Mundo 1:  1  1   ·  1  2   ·  2  2
+  ///   Mundo 2:  1  2   ·  2  2   ·  3  3
+  ///   Mundo 3:  2  2   ·  3  3   ·  3  3
+  ///   Mundo 4:  2  3   ·  3  3   ·  4  4
+  ///   Mundo 5:  3  3   ·  4  4   ·  4  5
+  ///   Mundo 6:  3  4   ·  4  5   ·  5  5
+  static const List<List<int>> difficultyTable = [
+    [1, 1, 1, 2, 2, 2],
+    [1, 2, 2, 2, 3, 3],
+    [2, 2, 3, 3, 3, 3],
+    [2, 3, 3, 3, 4, 4],
+    [3, 3, 4, 4, 4, 5],
+    [3, 4, 4, 5, 5, 5],
+  ];
+
   static int difficultyForLevel(int world, int chapter, int level) {
+    final w = (world - 1).clamp(0, difficultyTable.length - 1).toInt();
     final half = kLevelsPerChapter ~/ 2;
-    final int bump = switch (chapter) {
-      1 => level <= 4 ? 0 : 1,
-      2 => 1,
-      _ => level <= half ? 1 : 2,
-    };
-    return (world + bump).clamp(1, 5).toInt();
+    final segment = ((chapter - 1).clamp(0, 2).toInt()) * 2 + (level <= half ? 0 : 1);
+    return difficultyTable[w][segment];
   }
 
   /// La dificultad sube dentro de cada capítulo y también al avanzar de
@@ -70,8 +83,11 @@ class QuestionBank {
 
   /// Encuentro lateral: criatura menos resistente y recompensa limitada.
   static LevelConfig getConfigForMiniChallenge(int world, int challenge) {
-    // Dificultad del mundo; el tercer mini reto, un escalón más.
-    final difficulty = (world + (challenge == 3 ? 1 : 0)).clamp(1, 5).toInt();
+    // Los dos primeros, con la dificultad de la mitad del mundo; el tercero,
+    // con la del final del mundo.
+    final difficulty = challenge == 3
+        ? difficultyForLevel(world, 3, kLevelsPerChapter)
+        : difficultyForLevel(world, 2, 1);
     final l = L10n.current;
     final enemiesByWorld = [
       [l.mini11, l.mini12, l.mini13],

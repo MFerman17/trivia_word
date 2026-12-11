@@ -110,8 +110,9 @@ class QuestionRepository {
   /// Veces máximas que sale una pregunta mientras queden otras sin agotar.
   static const int maxShows = 2;
 
-  /// Cuántas dificultades por encima se miran antes de repetir.
-  static const int _harderSteps = 2;
+  /// Cuántas dificultades por encima se miran antes de repetir. Solo una:
+  /// con dos, un niño en dificultad 1 podía recibir preguntas de nivel 3.
+  static const int _harderSteps = 1;
   static const String _recentCategoriesKeyPrefix = 'recent_categories_';
 
   /// Cuántas categorías recientes se recuerdan para variar la mezcla.

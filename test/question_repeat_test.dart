@@ -25,10 +25,8 @@ void main() {
     expect(first.every((q) => q.difficulty == 2), isTrue);
   });
 
-  test('ninguna se repite hasta agotar su dificultad y las 2 siguientes', () {
-    final unique = QuestionRepository.countFor(2) +
-        QuestionRepository.countFor(3) +
-        QuestionRepository.countFor(4);
+  test('ninguna se repite hasta agotar su dificultad y la siguiente', () {
+    final unique = QuestionRepository.countFor(2) + QuestionRepository.countFor(3);
     final all = <Question>[];
     for (var i = 0; i < unique ~/ 6; i++) {
       all.addAll(QuestionRepository.draw(difficulty: 2, count: 6));
@@ -39,9 +37,7 @@ void main() {
   });
 
   test('ninguna sale más de 2 veces mientras queden otras', () {
-    final unique = QuestionRepository.countFor(2) +
-        QuestionRepository.countFor(3) +
-        QuestionRepository.countFor(4);
+    final unique = QuestionRepository.countFor(2) + QuestionRepository.countFor(3);
     final all = <Question>[];
     for (var i = 0; i < (unique * 2) ~/ 6; i++) {
       all.addAll(QuestionRepository.draw(difficulty: 2, count: 6));

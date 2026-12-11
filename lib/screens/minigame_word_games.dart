@@ -608,10 +608,12 @@ typedef _Cell = ({int x, int y});
 class _SnakeGameState extends State<SnakeGame> {
   static const int cols = 10;
   static const int rows = 12;
-  static const int totalSeconds = 100;
+  static const int totalSeconds = 120;
   static const int wordCount = 3;
   static const int decoys = 2;
-  static const Duration step = Duration(milliseconds: 280);
+  // Un paso cada 0,42 s (antes 0,28): da tiempo a pensar el giro, sobre
+  // todo a los más pequeños.
+  static const Duration step = Duration(milliseconds: 420);
   static const _alphabet = 'ABCDEFGHIJKLMNOPRSTUVZ';
 
   final math.Random _rnd = math.Random();
@@ -621,7 +623,6 @@ class _SnakeGameState extends State<SnakeGame> {
 
   List<_Cell> _snake = [];
   _Cell _dir = (x: 1, y: 0);
-  _Cell _nextDir = (x: 1, y: 0);
   int _grow = 0;
   List<({_Cell cell, String letter})> _board = [];
 
@@ -672,7 +673,7 @@ class _SnakeGameState extends State<SnakeGame> {
     const y = rows ~/ 2;
     _snake = [(x: 3, y: y), (x: 2, y: y), (x: 1, y: y)];
     _dir = (x: 1, y: 0);
-    _nextDir = _dir;
+    _turns.clear();
   }
 
   bool _onSnake(_Cell c) => _snake.any((s) => s.x == c.x && s.y == c.y);
@@ -698,15 +699,39 @@ class _SnakeGameState extends State<SnakeGame> {
     }
   }
 
+  /// Giros pendientes. Se guardan hasta 2 para que dos deslizamientos
+  /// rápidos (por ejemplo arriba y luego izquierda) no se pierdan aunque
+  /// ocurran entre dos pasos de la serpiente.
+  final List<_Cell> _turns = [];
+
   void _turn(_Cell d) {
-    // No se puede dar media vuelta sobre sí misma.
-    if (d.x == -_dir.x && d.y == -_dir.y) return;
-    _nextDir = d;
+    final last = _turns.isNotEmpty ? _turns.last : _dir;
+    // Ni media vuelta sobre sí misma ni repetir la misma dirección.
+    if (d.x == -last.x && d.y == -last.y) return;
+    if (d == last) return;
+    if (_turns.length >= 2) return;
+    _turns.add(d);
+  }
+
+  /// Dónde empezó el último tramo del deslizamiento.
+  Offset? _swipeFrom;
+
+  /// Basta con mover el dedo unos 18 px en cualquier parte de la pantalla.
+  /// Tras girar, el tramo vuelve a empezar: se puede encadenar un giro tras
+  /// otro sin levantar el dedo.
+  void _onSwipe(Offset position) {
+    final from = _swipeFrom ??= position;
+    final delta = position - from;
+    if (delta.distance < 18) return;
+    _turn(delta.dx.abs() > delta.dy.abs()
+        ? (x: delta.dx.sign.toInt(), y: 0)
+        : (x: 0, y: delta.dy.sign.toInt()));
+    _swipeFrom = position;
   }
 
   void _tick() {
     if (!mounted || _done || _loading) return;
-    _dir = _nextDir;
+    if (_turns.isNotEmpty) _dir = _turns.removeAt(0);
     final head = _snake.first;
     final next = (x: head.x + _dir.x, y: head.y + _dir.y);
     final hitWall = next.x < 0 || next.y < 0 || next.x >= cols || next.y >= rows;
@@ -797,7 +822,13 @@ class _SnakeGameState extends State<SnakeGame> {
         child: Text(context.l10n.tournamentNoQuestions, style: GoogleFonts.oswald(color: Colors.white70)),
       );
     }
-    return Padding(
+    // Toda la pantalla del juego responde al dedo, no solo el tablero.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onPanStart: (d) => _swipeFrom = d.localPosition,
+      onPanUpdate: (d) => _onSwipe(d.localPosition),
+      onPanEnd: (_) => _swipeFrom = null,
+      child: Padding(
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
       child: Column(
         children: [
@@ -810,9 +841,14 @@ class _SnakeGameState extends State<SnakeGame> {
           _feedback(_message, _messageGood),
           const SizedBox(height: 4),
           Expanded(child: _buildBoard()),
-          const SizedBox(height: 10),
-          _buildPad(),
+          const SizedBox(height: 8),
+          Text(
+            context.l10n.snakeSwipeHint,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.oswald(color: Colors.white60, fontSize: 13),
+          ),
         ],
+      ),
       ),
     );
   }
@@ -867,15 +903,7 @@ class _SnakeGameState extends State<SnakeGame> {
         final width = cell * cols;
         final height = cell * rows;
         return Center(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            // Deslizar el dedo cambia la dirección.
-            onPanEnd: (d) {
-              final v = d.velocity.pixelsPerSecond;
-              if (v.distance < 80) return;
-              _turn(v.dx.abs() > v.dy.abs() ? (x: v.dx.sign.toInt(), y: 0) : (x: 0, y: v.dy.sign.toInt()));
-            },
-            child: Container(
+          child: Container(
               width: width,
               height: height,
               decoration: BoxDecoration(
@@ -923,33 +951,9 @@ class _SnakeGameState extends State<SnakeGame> {
                 ],
               ),
             ),
-          ),
         );
       },
     );
   }
 
-  /// Flechas para quien prefiere botones a deslizar.
-  Widget _buildPad() {
-    Widget arrow(IconData icon, _Cell d) => Expanded(
-          child: Pressable3D(
-            onTap: () => _turn(d),
-            color: const Color(0xFF3A2A7A),
-            height: 44,
-            padding: EdgeInsets.zero,
-            child: Icon(icon, color: WM.bone, size: 26),
-          ),
-        );
-    return Row(
-      children: [
-        arrow(Icons.arrow_back_rounded, (x: -1, y: 0)),
-        const SizedBox(width: 8),
-        arrow(Icons.arrow_upward_rounded, (x: 0, y: -1)),
-        const SizedBox(width: 8),
-        arrow(Icons.arrow_downward_rounded, (x: 0, y: 1)),
-        const SizedBox(width: 8),
-        arrow(Icons.arrow_forward_rounded, (x: 1, y: 0)),
-      ],
-    );
-  }
 }

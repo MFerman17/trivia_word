@@ -3060,5 +3060,9 @@
   "snakeWrongLetter": "Letra equivocada −3 s",
   "@snakeWrongLetter": {
     "description": "EN: Wrong letter −3 s"
+  },
+  "snakeSwipeHint": "Desliza el dedo por la pantalla para girar la serpiente.",
+  "@snakeSwipeHint": {
+    "description": "EN: Swipe anywhere on the screen to turn the snake."
   }
 }

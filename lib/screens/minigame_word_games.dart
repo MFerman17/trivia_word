@@ -713,21 +713,6 @@ class _SnakeGameState extends State<SnakeGame> {
     _turns.add(d);
   }
 
-  /// Dónde empezó el último tramo del deslizamiento.
-  Offset? _swipeFrom;
-
-  /// Basta con mover el dedo unos 18 px en cualquier parte de la pantalla.
-  /// Tras girar, el tramo vuelve a empezar: se puede encadenar un giro tras
-  /// otro sin levantar el dedo.
-  void _onSwipe(Offset position) {
-    final from = _swipeFrom ??= position;
-    final delta = position - from;
-    if (delta.distance < 18) return;
-    _turn(delta.dx.abs() > delta.dy.abs()
-        ? (x: delta.dx.sign.toInt(), y: 0)
-        : (x: 0, y: delta.dy.sign.toInt()));
-    _swipeFrom = position;
-  }
 
   void _tick() {
     if (!mounted || _done || _loading) return;
@@ -822,13 +807,7 @@ class _SnakeGameState extends State<SnakeGame> {
         child: Text(context.l10n.tournamentNoQuestions, style: GoogleFonts.oswald(color: Colors.white70)),
       );
     }
-    // Toda la pantalla del juego responde al dedo, no solo el tablero.
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onPanStart: (d) => _swipeFrom = d.localPosition,
-      onPanUpdate: (d) => _onSwipe(d.localPosition),
-      onPanEnd: (_) => _swipeFrom = null,
-      child: Padding(
+    return Padding(
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
       child: Column(
         children: [
@@ -842,13 +821,8 @@ class _SnakeGameState extends State<SnakeGame> {
           const SizedBox(height: 4),
           Expanded(child: _buildBoard()),
           const SizedBox(height: 8),
-          Text(
-            context.l10n.snakeSwipeHint,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.oswald(color: Colors.white60, fontSize: 13),
-          ),
+          _buildDpad(),
         ],
-      ),
       ),
     );
   }
@@ -956,4 +930,67 @@ class _SnakeGameState extends State<SnakeGame> {
     );
   }
 
+
+  /// Cruceta de mando: las 4 flechas juntas en cruz alrededor de un círculo,
+  /// como en una consola, para manejarla con el pulgar sin mirar.
+  /// - Responde al TOCAR (no al soltar): el giro llega sin retraso.
+  /// - Cada brazo es grande (64 px) y no hay hueco entre ellos.
+  /// - La flecha de la dirección actual se ilumina y el móvil vibra un poco
+  ///   al pulsar, para saber que el toque ha entrado.
+  Widget _buildDpad() {
+    const double arm = 64;
+    const shape = Color(0xFF2A1D5C);
+    Widget button(IconData icon, _Cell d, BorderRadius radius) {
+      final active = _dir == d;
+      return Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: (_) {
+          HapticFeedback.selectionClick();
+          _turn(d);
+          setState(() {});
+        },
+        child: Container(
+          width: arm,
+          height: arm,
+          decoration: BoxDecoration(
+            color: active ? const Color(0xFF5B45B8) : shape,
+            borderRadius: radius,
+          ),
+          child: Icon(icon, color: active ? WM.gold : WM.bone, size: 40),
+        ),
+      );
+    }
+
+    const r = Radius.circular(18);
+    return SizedBox(
+      width: arm * 3,
+      height: arm * 3,
+      child: Stack(
+        children: [
+          // Fondo en cruz para que se vea como una sola pieza.
+          Positioned(left: arm, top: 0, width: arm, height: arm * 3,
+              child: Container(decoration: BoxDecoration(color: shape, borderRadius: BorderRadius.circular(18), border: Border.all(color: WM.outline, width: 2)))),
+          Positioned(left: 0, top: arm, width: arm * 3, height: arm,
+              child: Container(decoration: BoxDecoration(color: shape, borderRadius: BorderRadius.circular(18), border: Border.all(color: WM.outline, width: 2)))),
+          Positioned(left: arm, top: 0, child: button(Icons.arrow_upward_rounded, (x: 0, y: -1), const BorderRadius.only(topLeft: r, topRight: r))),
+          Positioned(left: arm, top: arm * 2, child: button(Icons.arrow_downward_rounded, (x: 0, y: 1), const BorderRadius.only(bottomLeft: r, bottomRight: r))),
+          Positioned(left: 0, top: arm, child: button(Icons.arrow_back_rounded, (x: -1, y: 0), const BorderRadius.only(topLeft: r, bottomLeft: r))),
+          Positioned(left: arm * 2, top: arm, child: button(Icons.arrow_forward_rounded, (x: 1, y: 0), const BorderRadius.only(topRight: r, bottomRight: r))),
+          // Círculo central (decorativo).
+          Positioned(
+            left: arm + 10, top: arm + 10, width: arm - 20, height: arm - 20,
+            child: IgnorePointer(
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: WM.bone.withValues(alpha: 0.85),
+                  border: Border.all(color: WM.outline, width: 2),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

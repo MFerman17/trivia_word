@@ -654,6 +654,5 @@
   "spellingCorrection": "It's spelled: {word}",
   "snakeRules": "Guide the snake and eat the letters in order to spell the {count} words.",
   "snakeCrash": "Crash! −5 s",
-  "snakeWrongLetter": "Wrong letter −3 s",
-  "snakeSwipeHint": "Swipe anywhere on the screen to turn the snake."
+  "snakeWrongLetter": "Wrong letter −3 s"
 }

@@ -203,10 +203,32 @@ class _MapScreenState extends State<MapScreen>
     }
     if (!mounted) return;
     AudioService.playNodeSelect();
+    final race = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => SimpleDialog(
+        backgroundColor: const Color(0xFF211549),
+        title: Text(context.l10n.racePortal, style: const TextStyle(color: Colors.white)),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(context.l10n.raceOriginal, style: const TextStyle(color: Colors.white, fontSize: 18)),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Row(children: [
+              Image.asset('assets/images/rune_kart.png', width: 44, cacheWidth: 128),
+              const SizedBox(width: 8),
+              Expanded(child: Text(context.l10n.runeRace, style: const TextStyle(color: Color(0xFFFFC93C), fontSize: 18))),
+            ]),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || race == null) return;
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => MinigameScreen(world: world, chapter: chapter, level: level),
+        builder: (_) => MinigameScreen(world: world, chapter: chapter, level: level, race: race),
       ),
     );
     AudioService.playMapMusic();

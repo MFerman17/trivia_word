@@ -15,6 +15,7 @@ import '../services/save_service.dart';
 import '../widgets/game_3d.dart';
 import '../widgets/game_icon.dart';
 import 'minigame_word_games.dart';
+import 'rune_race_game.dart';
 
 /// Pantalla de un portal: juega el minijuego y, al terminar, entrega el
 /// premio y vuelve al mapa (devuelve true si se jugó).
@@ -24,11 +25,13 @@ class MinigameScreen extends StatefulWidget {
     required this.world,
     required this.chapter,
     required this.level,
+    this.race = false,
   });
 
   final int world;
   final int chapter;
   final int level;
+  final bool race;
 
   @override
   State<MinigameScreen> createState() => _MinigameScreenState();
@@ -127,9 +130,11 @@ class _MinigameScreenState extends State<MinigameScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              GameHeader(title: title),
+              GameHeader(title: widget.race ? context.l10n.runeRace : title),
               Expanded(
-                child: switch (_type) {
+                child: widget.race
+                    ? RuneRaceGame(world: widget.world, onFinished: _onFinished)
+                    : switch (_type) {
                   MinigameType.memory => _MemoryGame(onFinished: _onFinished),
                   MinigameType.hangman => _HangmanGame(onFinished: _onFinished),
                   MinigameType.wordSearch => _WordSearchGame(onFinished: _onFinished),

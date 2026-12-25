@@ -10,6 +10,7 @@ import '../widgets/game_3d.dart';
 import 'daily_challenge_screen.dart';
 import 'tournament_screen.dart';
 import 'tower_screen.dart';
+import 'rune_race_game.dart';
 
 /// DESAFÍOS: los tres modos de competir contra otros jugadores, juntos en
 /// una pantalla para no llenar la portada de botones.
@@ -109,6 +110,25 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                             : l.tournamentEndsHours(week.inHours, week.inMinutes % 60),
                         highlight: false,
                         onTap: () => _open(const TournamentScreen()),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    EntranceFlip(
+                      index: 3,
+                      child: _tile(
+                        emoji: '🏎️',
+                        color: WM.cyan,
+                        title: l.runeRace,
+                        body: l.raceDescription,
+                        status: l.racePractice,
+                        highlight: true,
+                        onTap: () => _open(Scaffold(
+                          backgroundColor: WM.outline,
+                          body: GameBackground(child: SafeArea(child: Column(children: [
+                            GameHeader(title: l.runeRace),
+                            const Expanded(child: RuneRaceGame()),
+                          ]))),
+                        )),
                       ),
                     ),
                   ],

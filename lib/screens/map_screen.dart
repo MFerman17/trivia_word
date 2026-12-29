@@ -193,46 +193,41 @@ class _MapScreenState extends State<MapScreen>
     if (mounted) setState(() => _portalsPlayed = played);
   }
 
+  // Evita abrir dos rutas si el usuario toca varios portales rápidamente.
+  bool _openingPortal = false;
+
   Future<void> _openPortal(int world, int chapter, int level) async {
-    if (await MinigameService.playedToday(world, chapter, level)) {
+    if (_openingPortal) return;
+    _openingPortal = true;
+    try {
+      if (await MinigameService.playedToday(world, chapter, level)) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(context.l10n.portalPlayedToday)));
+        return;
+      }
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(context.l10n.portalPlayedToday)));
-      return;
+      AudioService.playNodeSelect();
+      // Una sola selección por entrada, antes de construir la ruta.
+      final race = MinigameService.shouldPlayRuneRace();
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MinigameScreen(
+            world: world,
+            chapter: chapter,
+            level: level,
+            race: race,
+          ),
+        ),
+      );
+      if (!mounted) return;
+      AudioService.playMapMusic();
+      _loadPortals();
+    } finally {
+      _openingPortal = false;
     }
-    if (!mounted) return;
-    AudioService.playNodeSelect();
-    final race = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => SimpleDialog(
-        backgroundColor: const Color(0xFF211549),
-        title: Text(context.l10n.racePortal, style: const TextStyle(color: Colors.white)),
-        children: [
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(context.l10n.raceOriginal, style: const TextStyle(color: Colors.white, fontSize: 18)),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Row(children: [
-              Image.asset('assets/images/rune_kart.png', width: 44, cacheWidth: 128),
-              const SizedBox(width: 8),
-              Expanded(child: Text(context.l10n.runeRace, style: const TextStyle(color: Color(0xFFFFC93C), fontSize: 18))),
-            ]),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || race == null) return;
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => MinigameScreen(world: world, chapter: chapter, level: level, race: race),
-      ),
-    );
-    AudioService.playMapMusic();
-    _loadPortals();
   }
 
   @override

@@ -2,8 +2,7 @@
 
 Parte del ZIP original 1.2.8+13. No modifica la tienda, las compras, las batallas, el banco de preguntas ni el esquema de datos. El kart es una ilustración fija. El avatar muestra al jugador equipado y la estela usa el color de su marco.
 
-- Desafíos → Fuga de Runas. Entrenamiento libre, sin premios ni consumo de portal.
-- Portal del mapa → Juego original o Fuga de Runas. Ambos comparten el intento diario y el premio que determina MinigameService. Se mantienen los siete juegos y sus ubicaciones.
+- Portal del mapa → entrada directa a un único minijuego, sin selector. Fuga de Runas es una sorpresa (25 % de probabilidad por entrada); en el otro 75 % se juega el minijuego original configurado. No aparece como modo fijo en Desafíos. Ambos comparten el intento diario y el premio que determina MinigameService. Se mantienen los siete juegos y sus ubicaciones.
 - Elige Guiado o Experto. Toca una ficha o su botón. El color turquesa señala la selección, no la solución. El último carril seleccionado antes de cruzar la meta decide qué letra recoges. Tras un error se repite la posición. Completa tres palabras antes de quedarte sin ventaja.
 
 ## Validación pendiente en Flutter

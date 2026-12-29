@@ -3,8 +3,47 @@ import 'dart:io';
 import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:words_and_monsters/models/rune_race.dart';
+import 'package:words_and_monsters/services/minigame_service.dart';
+
+class _PortalRandom implements Random {
+  _PortalRandom(this.roll);
+
+  final int roll;
+
+  @override
+  int nextInt(int max) {
+    expect(max, 4);
+    return roll;
+  }
+
+  @override
+  bool nextBool() => throw UnsupportedError('nextBool');
+
+  @override
+  double nextDouble() => throw UnsupportedError('nextDouble');
+}
 
 void main() {
+  test('portal: exactly one of four rolls chooses the race', () {
+    for (var roll = 0; roll < 4; roll++) {
+      expect(
+        MinigameService.shouldPlayRuneRace(random: _PortalRandom(roll)),
+        roll == 0,
+      );
+    }
+  });
+
+  test('portal: the configured games remain in the original cycle', () {
+    final actual = [
+      for (var chapter = 1; chapter <= 3; chapter++)
+        for (final level in [5, 10])
+          MinigameService.typeFor(1, chapter, level),
+      MinigameService.typeFor(2, 1, 5),
+      MinigameService.typeFor(2, 1, 10),
+    ];
+    expect(actual, [...MinigameType.values, MinigameType.memory]);
+  });
+
   for (final lang in ['es', 'en']) {
     final raw = File('assets/minigames/scramble_$lang.json').readAsStringSync();
     final list = (jsonDecode(raw)['words'] as List)

@@ -3060,5 +3060,10 @@
   "snakeWrongLetter": "Letra equivocada −3 s",
   "@snakeWrongLetter": {
     "description": "EN: Wrong letter −3 s"
-  }
+  },
+  "runeRace": "FUGA DE RUNAS",
+  "raceDescription": "Recoge letras al volante y escapa del dragón.",
+  "racePractice": "Práctica libre · sin premios",
+  "racePortal": "Elige un juego para el intento diario",
+  "raceOriginal": "Juego original del portal"
 }

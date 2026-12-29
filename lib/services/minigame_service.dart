@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/world_map_config.dart';
@@ -80,6 +82,11 @@ class MinigameService {
     final index = ((world - 1) * kChaptersPerWorld + (chapter - 1)) * portalsPerChapter + portal;
     return MinigameType.values[index % MinigameType.values.length];
   }
+
+  /// Variante sorpresa al entrar en un portal: una de cuatro entradas.
+  /// El juego fijo del portal se conserva en las otras tres.
+  static bool shouldPlayRuneRace({Random? random}) =>
+      (random ?? Random()).nextInt(4) == 0;
 
   /// El premio crece con el mundo. Ganar da el premio completo; perder,
   /// un consuelo pequeño (así nunca se siente tiempo perdido).

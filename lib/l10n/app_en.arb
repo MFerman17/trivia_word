@@ -654,5 +654,10 @@
   "spellingCorrection": "It's spelled: {word}",
   "snakeRules": "Guide the snake and eat the letters in order to spell the {count} words.",
   "snakeCrash": "Crash! −5 s",
-  "snakeWrongLetter": "Wrong letter −3 s"
+  "snakeWrongLetter": "Wrong letter −3 s",
+  "runeRace": "RUNE ESCAPE",
+  "raceDescription": "Race for letters and escape the dragon.",
+  "racePractice": "Free practice · no rewards",
+  "racePortal": "Choose your game for today’s attempt",
+  "raceOriginal": "Original portal game"
 }

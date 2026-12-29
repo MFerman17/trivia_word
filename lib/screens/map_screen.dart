@@ -193,24 +193,41 @@ class _MapScreenState extends State<MapScreen>
     if (mounted) setState(() => _portalsPlayed = played);
   }
 
+  // Evita abrir dos rutas si el usuario toca varios portales rápidamente.
+  bool _openingPortal = false;
+
   Future<void> _openPortal(int world, int chapter, int level) async {
-    if (await MinigameService.playedToday(world, chapter, level)) {
+    if (_openingPortal) return;
+    _openingPortal = true;
+    try {
+      if (await MinigameService.playedToday(world, chapter, level)) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(context.l10n.portalPlayedToday)));
+        return;
+      }
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(context.l10n.portalPlayedToday)));
-      return;
+      AudioService.playNodeSelect();
+      // Una sola selección por entrada, antes de construir la ruta.
+      final race = MinigameService.shouldPlayRuneRace();
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MinigameScreen(
+            world: world,
+            chapter: chapter,
+            level: level,
+            race: race,
+          ),
+        ),
+      );
+      if (!mounted) return;
+      AudioService.playMapMusic();
+      _loadPortals();
+    } finally {
+      _openingPortal = false;
     }
-    if (!mounted) return;
-    AudioService.playNodeSelect();
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => MinigameScreen(world: world, chapter: chapter, level: level),
-      ),
-    );
-    AudioService.playMapMusic();
-    _loadPortals();
   }
 
   @override
